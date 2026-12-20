@@ -88,18 +88,17 @@ Antidote exposes a Model Context Protocol (JSON-RPC 2.0) server over both **stdi
 
 Measured directly by `runClinicalAccuracyBenchmark()` (`src/clinical/accuracyBenchmark.ts`) across **30 offline clinical scenarios** (16 core + 14 unseen US FDA-label holdout cases):
 
-- **Overall**: **26/30 (87%)**
+- **Overall**: **27/30 (90%)**
 - **Core clinical suite**: **15/16 (94%)**
-- **Unseen FDA Holdout set**: **11/14 (79%)**
-- **Dangerous scenarios flagged as Danger**: **18/20**
+- **Unseen FDA Holdout set**: **12/14 (86%)**
+- **Dangerous scenarios flagged as Danger**: **19/20**
 - **Dangerous scenarios shown as Clear**: **0/20** (safety invariant held across all runs)
 - **No-risk regimens cleared cleanly**: **6/6** (0 false alarms)
 
 ### Documented Honest Misses
 
-Rather than tuning away edge cases after writing the benchmark, all 4 offline misses are reported transparently:
+Rather than tuning away edge cases after writing the benchmark, all 3 remaining offline misses are reported transparently:
 
 - `bench-edge-warfarin-cranberry` — Unlisted herbal supplement (`Cranberry Extract`) is absent from the offline formulary; the engine refuses to clear it and flags `Unverified` (`UNVERIFIED_SUBSTANCE`) rather than `Caution`.
 - `holdout-fluoxetine-tramadol` — Flagged for Serotonin Syndrome & Seizure Risk as `Caution` (`HIGH_RISK_CAUTION`) rather than escalating to `Danger`.
-- `holdout-methotrexate-bactrim` — Although the `methotrexate-tmpsmx` rule exists in the offline catalog, the reversed multi-ingredient string `"Sulfamethoxazole / Trimethoprim"` does not match an offline synonym without online RxNav/FDA lookup, so the engine safe-fails as `Unverified` rather than guessing.
 - `holdout-digoxin-amiodarone` — Conservatively flagged as `Danger` (`CONTRAINDICATED_CRITICAL`) instead of `Caution` due to P-gp Digoxin level doubling.
