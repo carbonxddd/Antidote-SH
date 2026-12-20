@@ -6,16 +6,6 @@
 
 | Step | Status | Counts | Duration |
 | --- | --- | --- | --- |
-| Typecheck (strict) | PASS | 0 errors | 2394ms |
-| Lint (oxlint) | PASS | 71 files clean | 581ms |
-| Unit tests | PASS | 75/75 passed | 3672ms |
-| Clinical accuracy benchmark | PASS | 26/30 (87%) | 1ms |
-| Production build | PASS | 53 PWA entries | 5217ms |
-| Preview-server smoke test | PASS | 2/2 endpoints | 698ms |
-| E2E tests (Playwright + axe) | PASS | 9/9 passed | 156235ms |
-| MCP tests (stdio + HTTP) | PASS | 3/3 passed | 3407ms |
-| Claims check | PASS | README & docs OK | 1378ms |
-| Clinical regression tests | PASS | 4/4 passed | 1983ms |
 
 ## Clinical Accuracy Benchmark (30 Offline Cases)
 

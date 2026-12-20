@@ -21,7 +21,7 @@ A stranger can clone this repository into an empty folder on **Node 22** (pinned
 
 ```bash
 npm ci
-npx playwright install chromium   # one-time browser download on a fresh machine
+npx playwright-core install chromium   # one-time browser download on a fresh machine
 npm run verify:judge
 ```
 
