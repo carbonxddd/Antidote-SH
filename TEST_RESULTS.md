@@ -6,16 +6,16 @@
 
 | Step | Status | Counts | Duration |
 | --- | --- | --- | --- |
-| Typecheck (strict) | PASS | 0 errors | 2830ms |
-| Lint (oxlint) | PASS | 71 files clean | 623ms |
-| Production build | PASS | 52 PWA entries | 5345ms |
-| Unit tests | PASS | 75/75 passed | 5386ms |
-| Clinical accuracy benchmark | PASS | 27/30 (90%) | 0ms |
-| Preview-server smoke test | PASS | 2/2 endpoints | 695ms |
-| E2E tests (Playwright + axe) | PASS | 9/9 passed | 198180ms |
-| MCP tests (stdio + HTTP) | PASS | 3/3 passed | 3534ms |
-| Claims check | PASS | README & docs OK | 1315ms |
-| Clinical regression tests | PASS | 7/7 passed | 1829ms |
+| Typecheck (strict) | PASS | 0 errors | 2384ms |
+| Lint (oxlint) | PASS | 71 files clean | 558ms |
+| Production build | PASS | 52 PWA entries | 5826ms |
+| Unit tests | PASS | 75/75 passed | 5769ms |
+| Clinical accuracy benchmark | PASS | 27/30 (90%) | 1ms |
+| Preview-server smoke test | PASS | 2/2 endpoints | 697ms |
+| E2E tests (Playwright + axe) | PASS | 9/9 passed | 208811ms |
+| MCP tests (stdio + HTTP) | PASS | 3/3 passed | 3637ms |
+| Claims check | PASS | README & docs OK | 1355ms |
+| Clinical regression tests | PASS | 7/7 passed | 2217ms |
 
 ## Clinical Accuracy Benchmark (30 Offline Cases)
 

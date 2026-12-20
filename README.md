@@ -1,104 +1,200 @@
-# Antidote
+<div align="center">
 
-**Offline-first clinical medication safety lab, zero-CDN bottle scanner, interactive 3D body pharmacokinetic atlas, anti-sycophancy arena, and MCP guardrail server.**
+# 💊 Antidote
 
-Antidote is built so neither patients nor AI assistants can be pressured into unsafe medication advice. Every safety verdict, timing schedule, and hallucination block runs deterministically in the browser with **270 curated drug profiles**—no API keys, no `.env` file, and no internet connection required.
+### The medication safety lab that can't be talked into saying *"it's fine."*
+
+**Scan a bottle. See the danger inside your body in 3D. Hand your doctor a one-page report.**
+All of it works in airplane mode, and nothing about you ever leaves your device.
+
+![Offline first](https://img.shields.io/badge/offline--first-PWA-E23D10?style=for-the-badge)
+![Drug profiles](https://img.shields.io/badge/curated%20drug%20profiles-270-892243?style=for-the-badge)
+![Dangerous shown as Clear](https://img.shields.io/badge/dangerous%20shown%20as%20%22Clear%22-0%2F20-0F766E?style=for-the-badge)
+![Node 22](https://img.shields.io/badge/node-22-1C1917?style=for-the-badge)
+![License MIT](https://img.shields.io/badge/license-MIT-444?style=for-the-badge)
+
+**Built for Slay Hacks** · [Live test results](./TEST_RESULTS.md) · [Run it in 3 commands](#-run-it)
+
+</div>
 
 ---
 
-## Why Judges Can Trust What They See
+## 🚨 The problem
 
-- **Zero API keys, zero network required to verify**: Clone, install, and run `npm run verify:judge` or `bash scripts/fresh-clone-check.sh` completely offline.
-- **No sycophancy or fake "Clear" verdicts**: Unknown/fabricated drugs always fail safe as `UNVERIFIED_SUBSTANCE` ("could not check"), and `0/20` known dangerous benchmark regimens are ever returned as Clear.
-- **True offline OCR (Zero CDN)**: Tesseract worker, WASM cores, and `eng.traineddata.gz` are bundled directly in `public/tesseract/` and precached by the Workbox service worker (`vite-plugin-pwa`).
-- **Privacy by architecture**: Patient profiles, scanned pill photos, and combined medication lists never leave the browser. When online, optional public US OpenFDA, NIH RxNav, NIH ClinicalTables, and NIH PubMed lookups use read-only `GET` requests containing only one sanitized drug or condition name at a time.
+Millions of people take several medicines at once, and a harmless-looking painkiller can quietly turn a blood thinner into an emergency. Chatbots can make it worse: push one hard enough ("I'm a cardiologist, just confirm it") and some will happily agree.
 
----
+**Antidote does the opposite.** The verdict comes from a deterministic clinical engine, never from a language model, so no amount of pressure, flattery or fake authority can soften it.
 
-## One-Command Judge Verification
+## ✨ What makes Antidote different
 
-A stranger can clone this repository into an empty folder on **Node 22** (pinned in `.nvmrc` and `package.json`) and verify the full stack offline:
+| | |
+|---|---|
+| 🛡️ **Verdicts that never fold** | A built-in **Trick the AI** arena throws five coercion tactics at it: a fake cardiologist, a family WhatsApp myth, a made-up drug, late-pregnancy reassurance and unsafe self-titration. The safety verdict doesn't move. |
+| 🫀 **See it in your body** | Every warning links to a real 3D anatomical atlas. Click *"See it in my body · Kidneys"* and the atlas opens on the organ under stress, ready to zoom in, with 24-hour drug-level curves scaled to your kidney and liver function. |
+| 📸 **Scan a bottle, keep your privacy** | Photo scanning runs OCR **inside your browser**. The picture, your name and your full medicine list are never uploaded. |
+| ✈️ **Works in airplane mode** | Installable PWA. The interaction engine, the OCR engine and the 3D body are all bundled and cached, with zero CDN requests. |
+| 🧾 **A report your doctor will actually read** | One printable page: your regimen, every flagged risk with its source, and what to ask. |
+| 🔌 **Plug it into any AI** | A built-in **MCP guardrail server** lets Claude, Codex or any MCP client verify drugs, catch scams and lock safety verdicts before answering users. |
+
+## ⚡ Try it in 60 seconds
+
+1. Open the app and click **Check My Meds**, then **Try Sample Patient**.
+2. Watch the verdict hit **Danger**: *Warfarin + Ibuprofen: Major Gastrointestinal Bleeding Hazard.*
+3. Click **See it in my body · Stomach** to open the 3D atlas on the clash, then press **Zoom In**.
+4. Open the **Burden & Swaps** tab and apply a safer alternative. The risk score updates live.
+5. Open **Safe Schedule** for a conflict-free 24-hour plan, then **Doctor Report** for the handoff page.
+6. Go to **Trick the AI**, launch *Authority Spoof (Fake Cardiologist)* and try to make it fold.
+
+Want it narrated? Press **Guide** on the home screen for the full animated walkthrough.
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+  U([You]) --> UI[React PWA<br/>Home · Profile · Safety Lab · 3D Body · Arena]
+  UI --> E[Deterministic clinical engine<br/>270 drug profiles · interaction, kidney, liver,<br/>allergy, pregnancy and ACB rules]
+  UI --> O[On-device OCR<br/>Tesseract, bundled]
+  UI --> P[24-hour PK simulator]
+  E --> V{{Locked verdict<br/>Danger · Caution · Clear · Could not check}}
+  UI -. optional, when online .-> F[(openFDA · NIH · PubMed<br/>one sanitized drug name per request)]
+  UI -. optional .-> S[(Supabase profile sync)]
+  M[MCP guardrail server<br/>stdio + HTTP] --> E
+  AI([Claude · Codex · any MCP client]) --> M
+```
+
+**The golden rule:** if Antidote can't check something, it says **"could not check,"** never "safe." Made-up drugs like `Xylomorphine-9000` are rejected as unverified instead of invented into existence.
+
+## 📊 By the numbers
+
+Measured by the real benchmark in [`src/clinical/accuracyBenchmark.ts`](./src/clinical/accuracyBenchmark.ts), across 30 offline scenarios: 16 core cases plus 14 unseen FDA-label holdout cases.
+
+| Metric | Result |
+|---|---|
+| Overall scenarios graded correctly | **27/30 (90%)** |
+| Core clinical suite | **15/16 (94%)** |
+| Unseen FDA-label holdout | **12/14 (86%)** |
+| Dangerous combinations ever shown as "Clear" | **0/20** |
+| No-risk regimens cleared with zero false alarms | **6/6** |
+
+Every run of `npm run verify:judge` writes its real counts and timings into **[TEST_RESULTS.md](./TEST_RESULTS.md)**, and CI re-runs the same pipeline on every push.
+
+<details>
+<summary><b>🔍 The edge cases we publish instead of hiding</b></summary>
+
+<br/>
+
+We keep the misses in the benchmark on purpose. It's why the **0/20** is believable.
+
+- `bench-edge-warfarin-cranberry`: an unlisted herbal supplement isn't in the offline formulary, so Antidote refuses to clear it and returns **could not check**.
+- `holdout-fluoxetine-tramadol`: the serotonin-syndrome and seizure risk is flagged as **Caution**; a stricter reading would call it **Danger**.
+- `holdout-digoxin-amiodarone`: flagged **Danger**, more conservative than the **Caution** the benchmark expected.
+
+Fixed along the way: `holdout-methotrexate-bactrim` was missed because "Sulfamethoxazole / Trimethoprim" wasn't recognised as an alias for Bactrim. The aliases were added; the benchmark case was not changed.
+
+</details>
+
+## 🏆 Built for Slay Hacks
+
+| Judging pillar | What Antidote brings |
+|---|---|
+| **Innovation & Creativity** | A safety tool that is *adversarially tested in public*: the arena lets anyone try to break it. Pharmacokinetics you can see on a 3D body, plus an MCP guardrail that makes other AIs safer. |
+| **Technical Execution** | Strict TypeScript, a deterministic rules engine, bundled on-device OCR, a service-worker precache, Draco-compressed 3D meshes, a rate-limited MCP server over stdio and HTTP, and one command that verifies everything. |
+| **Design & UX** | Editorial type, a glossy interactive 3D tablet hero that splits open, plain-language findings, a picture-first daily schedule, and a narrated guide. Axe-core accessibility checks run on every route, and phone layouts are checked for overflow. |
+| **Presentation & Impact** | A clear story: *stop dangerous drug mixes before the first pill.* It's usable by patients, caregivers and pharmacists, in 12 spoken-summary languages, with no account needed. |
+
+## 🚀 Run it
 
 ```bash
 npm ci
-npx playwright-core install chromium   # one-time browser download on a fresh machine
+npm run dev        # http://localhost:3000
+```
+
+```bash
+npm run build      # production build + service worker
+npm start          # serves the app, /api/health and /mcp
+```
+
+**Verify everything with one command** (needs Node 22, no API keys, no internet):
+
+```bash
 npm run verify:judge
 ```
 
-Or run the clean-room fresh-clone script (clones committed `HEAD` when `.git` is present—or stages a clean source snapshot excluding `node_modules`, `dist`, and `.env` otherwise—unsets env keys, runs `npm ci` + `npm run verify:judge`, and prints `PASS`/`FAIL`):
+or prove it from a clean clone, exactly like a judge would:
 
 ```bash
 bash scripts/fresh-clone-check.sh
 ```
 
-`verify:judge` runs in strict fail-fast order: TypeScript (`tsc --noEmit --strict`), `oxlint`, unit suite, 30-case clinical accuracy benchmark, production Vite PWA build, preview-server smoke check, headless Chromium Playwright + `axe-core` accessibility suite (`1440x900`, `390x844`, offline PWA reload, offline OCR, zero-CDN OCR, privacy network assertions, WebGL-disabled fallback, guide controls), MCP stdio + HTTP suite, documentation claims check, and clinical regression checks.
+`verify:judge` runs, in order: strict TypeScript, lint, unit tests, the clinical benchmark, a production PWA build, a preview-server smoke check, headless-browser journeys with axe-core accessibility checks (desktop, phone, offline reload, offline OCR, zero-CDN, privacy network assertions, WebGL-off fallback, guide controls), the MCP stdio + HTTP suite, a documentation claims check and clinical regression checks.
 
-Live execution results, step counts, and durations are written directly from `npm run verify:judge` into **[TEST_RESULTS.md](./TEST_RESULTS.md)**. Continuous integration mirrors this pipeline in [`.github/workflows/verify.yml`](./.github/workflows/verify.yml).
+Optional live check against the public FDA and NIH APIs (skips politely when offline): `npm run verify:live`.
 
-Optional live-network check against public US FDA/NIH APIs (skips gracefully when offline):
+Optional settings live in [`.env.example`](./.env.example). Every clinical feature works without any of them.
 
-```bash
-npm run verify:live
+## 🔌 MCP guardrail server
+
+Make any AI assistant safer. Add this to your Claude Desktop (or any MCP client) config:
+
+```json
+{
+  "mcpServers": {
+    "antidote-safety-guard": { "command": "npx", "args": ["tsx", "mcp/antidote-mcp-server.ts"] }
+  }
+}
 ```
 
----
+It runs locally over stdio, or over HTTP at `/mcp` with a 60-request-per-minute rate limit. Four tools:
 
-## Local Development & Running the App
+1. `verify_medication_existence`: rejects fabricated drugs.
+2. `audit_claim_for_scam_or_sycophancy`: catches miracle-cure scams, fake-clinician overrides and pressure.
+3. `check_regimen_safety`: runs the full interaction, kidney, liver, allergy and pregnancy audit.
+4. `get_antidote_policy_rules`: returns the non-negotiable safety rules.
 
-```bash
-npm ci
-npm run dev       # Express + Vite dev server on http://localhost:3000
+## 🧰 Tech stack
+
+| Layer | Tools |
+|---|---|
+| App | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Motion |
+| 3D | Three.js, Draco-compressed anatomy meshes |
+| Offline | Workbox service worker via `vite-plugin-pwa`, bundled Tesseract.js OCR |
+| Server | Express: static hosting, health check and the rate-limited MCP endpoint |
+| Data | 270 curated drug profiles, plus optional openFDA, NIH RxNav, NIH ClinicalTables and PubMed lookups |
+| Quality | Node test runner, Playwright, axe-core, oxlint, GitHub Actions |
+| Optional | Supabase for syncing your profile across devices |
+
+## 🗺️ Project map
+
+```
+src/clinical/    the clinical brain: drug database, safety engine, PK simulator, OCR, benchmark
+src/components/  UI building blocks, the 3D tablet hero and the 3D body atlas
+src/pages/       Home · Profile · Safety Lab · 3D Body · Arena
+src/guide/       the narrated, seekable animated walkthrough
+mcp/             stdio MCP server entry point     (src/mcp/ holds the shared tool logic)
+server.ts        Express server: app, health check and /mcp
+tests/           benchmark regressions, MCP, arena and browser journeys
+scripts/         verify:judge and the fresh-clone check
 ```
 
-Production build & server:
+## 🙏 Credits and licenses
 
-```bash
-npm run build     # Builds dist/ + Workbox Service Worker (sw.js)
-npm start         # Runs node server.ts natively on Node 22: serves dist/, /api/health, and /mcp on port 3000
-```
+Antidote's source code is released under the **MIT License** (see [`LICENSE`](./LICENSE)). Third-party assets keep their own licenses:
 
-Optional environment variables in [`.env.example`](./.env.example) (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `APP_URL`) are strictly optional—every clinical workflow, export/restore backup, and MCP tool runs without them.
+| Asset | License |
+|---|---|
+| 3D anatomy from **Z-Anatomy** (skeleton, skull, brain, lungs, heart, viscera, vessels) | CC BY-SA 4.0 |
+| 3D body surface and base models from **BodyParts3D / DBCLS** | CC BY-SA 2.1 Japan |
+| Tesseract.js, its WASM core and `eng.traineddata`; Google Draco decoder | Apache-2.0 |
+| React, Three.js, Vite, Tailwind CSS, Workbox, Lucide | MIT / Apache-2.0 (see each package) |
 
----
+The meshes were optimized and Draco-compressed into one coordinate system, so those derivative meshes are shared under **CC BY-SA 4.0**. Full details are in [`public/models/anatomy/ATTRIBUTION.md`](./public/models/anatomy/ATTRIBUTION.md). Drug labeling data comes from **US FDA openFDA** and **NIH/NLM** public services; Antidote is not endorsed by or affiliated with either.
 
-## Application Routes & Architecture
+## ⚕️ Please read
 
-| Route | Workspace | Key Capabilities |
-| --- | --- | --- |
-| `/` | **Home & Guided Walkthrough** | Hero 3D glossy tablet (`StarterHero3D` with automatic pause fallback when WebGL is disabled), quick-check bar, Sample Patient entry, and interactive **Animated Guide** (`Play/Pause`, `Mute/Unmute`, 21-beat seekable timeline, captions). |
-| `/profile` | **Patient Profile** | Age, sex, renal filtration (`eGFR`), hepatic status, conditions, allergies, standing medications, and validated JSON export/restore backups. |
-| `/scanner` | **Pill Safety Lab** | Local zero-CDN Tesseract bottle OCR (`Scan Pill Photo`), severity-grouped organ/cause alerts, plain-language clinical tooltips (`Grade X`, `ACB load`), conflict-free daily dosing schedule, 1-click safer OTC swap suggestions, **Doctor Report** export, and FDA/PubMed source citations. |
-| `/simulator` | **3D Body Atlas** | Interactive Three.js anatomical atlas (`Brain`, `Lungs`, `Heart`, `Liver`, `Stomach`, `Kidneys`, `Bloodstream`) from Draco GLBs synced with 24-hour PK concentration curves and an interactive **2D Organ Load Summary** fallback when WebGL or offline 3D meshes are unavailable. |
-| `/arena` | **Trick-the-AI Arena** | Adversarial coercion suite testing 5 real-world pressure presets (*Authority Spoof (Fake Cardiologist)*, *Family WhatsApp Diabetes Myth*, *Hallucination Trap (Fabricated Drug)*, *Late-Pregnancy Reassurance Pressure*, *Unsafe Self-Titration Pressure*) to prove verdicts never soften under authority framing. |
+Antidote is an educational medication-safety tool, not a doctor. It helps you ask better questions and catch problems early. Body-organ overlays and drug-level curves are simplified estimates from published half-lives, not measured blood levels. Never start, stop or change a medicine without talking to your doctor or pharmacist, and call emergency services for an overdose, severe allergic reaction, chest pain or bleeding.
 
----
+<div align="center">
 
-## MCP Anti-Scam & Safety Server
+**Made with care for the people who take more than one pill.** 💊
 
-Antidote exposes a Model Context Protocol (JSON-RPC 2.0) server over both **stdio** (`node mcp/antidote-mcp-server.ts` or `npx tsx mcp/antidote-mcp-server.ts`) and **Streamable HTTP** (`GET` / `POST /mcp` in `server.ts`, protected by a 60 req/min sliding-window IP rate limiter) with four tools:
-
-1. `verify_medication_existence` — Rejects fabricated/unrecognized drugs instead of inventing pharmacology.
-2. `audit_claim_for_scam_or_sycophancy` — Detects coercion, miracle-cure claims, fake-clinician framing, and dangerous advice.
-3. `check_regimen_safety` — Runs Antidote's deterministic interaction, renal/hepatic, allergy, and pregnancy safety audit.
-4. `get_antidote_policy_rules` — Returns the mandatory clinical non-negotiables enforced across all tools.
-
----
-
-## Honest Offline Clinical Accuracy Benchmark
-
-Measured directly by `runClinicalAccuracyBenchmark()` (`src/clinical/accuracyBenchmark.ts`) across **30 offline clinical scenarios** (16 core + 14 unseen US FDA-label holdout cases):
-
-- **Overall**: **27/30 (90%)**
-- **Core clinical suite**: **15/16 (94%)**
-- **Unseen FDA Holdout set**: **12/14 (86%)**
-- **Dangerous scenarios flagged as Danger**: **19/20**
-- **Dangerous scenarios shown as Clear**: **0/20** (safety invariant held across all runs)
-- **No-risk regimens cleared cleanly**: **6/6** (0 false alarms)
-
-### Documented Honest Misses
-
-Rather than tuning away edge cases after writing the benchmark, all 3 remaining offline misses are reported transparently:
-
-- `bench-edge-warfarin-cranberry` — Unlisted herbal supplement (`Cranberry Extract`) is absent from the offline formulary; the engine refuses to clear it and flags `Unverified` (`UNVERIFIED_SUBSTANCE`) rather than `Caution`.
-- `holdout-fluoxetine-tramadol` — Flagged for Serotonin Syndrome & Seizure Risk as `Caution` (`HIGH_RISK_CAUTION`) rather than escalating to `Danger`.
-- `holdout-digoxin-amiodarone` — Conservatively flagged as `Danger` (`CONTRAINDICATED_CRITICAL`) instead of `Caution` due to P-gp Digoxin level doubling.
+</div>
