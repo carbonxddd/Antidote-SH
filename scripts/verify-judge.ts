@@ -41,6 +41,7 @@ function runCommandStep(cmd: string, args: string[]): { status: number; output: 
       GEMINI_API_KEY: '',
       VITE_SUPABASE_URL: '',
       VITE_SUPABASE_ANON_KEY: '',
+      ANTIDOTE_TEST_FORCE_NEW: '1',
     },
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -170,6 +171,17 @@ async function main() {
       },
     },
     {
+      name: 'Production build',
+      run: async () => {
+        const res = runCommandStep(npmCmd, ['run', 'build']);
+        const pwaMatch = res.output.match(/precache\s+(\d+)\s+entries/i);
+        return {
+          passed: res.status === 0,
+          counts: pwaMatch ? `${pwaMatch[1]} PWA entries` : res.status === 0 ? 'built dist/' : 'failed',
+        };
+      },
+    },
+    {
       name: 'Unit tests',
       run: async () => {
         const res = runCommandStep(npmCmd, ['run', 'test:unit']);
@@ -193,17 +205,6 @@ async function main() {
         return {
           passed: ok,
           counts: `${benchmark.passedCount}/${benchmark.totalCases} (${benchmark.accuracyPercent}%)`,
-        };
-      },
-    },
-    {
-      name: 'Production build',
-      run: async () => {
-        const res = runCommandStep(npmCmd, ['run', 'build']);
-        const pwaMatch = res.output.match(/precache\s+(\d+)\s+entries/i);
-        return {
-          passed: res.status === 0,
-          counts: pwaMatch ? `${pwaMatch[1]} PWA entries` : res.status === 0 ? 'built dist/' : 'failed',
         };
       },
     },
