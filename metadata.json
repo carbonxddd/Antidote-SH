@@ -1,0 +1,6 @@
+{
+  "name": "Antidote",
+  "description": "Anti-sycophancy clinical safety tribunal, spatial prescription X-ray, and real-time 24-hour pharmacokinetic body simulator verified by live FDA labels and peer-reviewed medical sources.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
