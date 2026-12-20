@@ -179,3 +179,52 @@ test('Safety invariant: zero dangerous benchmark cases or regression pairs are e
   assert.equal(benchmark.dangerousMissedAsClearCount, 0, 'Dangerous regimen must NEVER return Clear');
   assert.equal(benchmark.noRiskCleared, benchmark.noRiskTotal, 'Safe benchmark pairs must stay Clear');
 });
+
+test('Methotrexate (15 mg) + TMP-SMX synonyms all grade CONTRAINDICATED_CRITICAL', () => {
+  const aliases = [
+    'Bactrim',
+    'Sulfamethoxazole / Trimethoprim',
+    'Sulfamethoxazole and Trimethoprim',
+    'SMX-TMP',
+  ];
+  for (const alias of aliases) {
+    const audit = runDeterministicSafetyAudit(
+      [med('Methotrexate', 15), med(alias, 800, [8, 20])],
+      profile({ conditions: ['Rheumatoid Arthritis'] })
+    );
+    assert.equal(
+      audit.overallFloorVerdict,
+      'CONTRAINDICATED_CRITICAL',
+      `Methotrexate + "${alias}" should grade CONTRAINDICATED_CRITICAL, got ${audit.overallFloorVerdict}`
+    );
+  }
+});
+
+test('Lisinopril 10 mg + Ibuprofen 400 mg escalates from HIGH_RISK_CAUTION (eGFR 70) to CONTRAINDICATED_CRITICAL (eGFR 44)', () => {
+  const audit70 = runDeterministicSafetyAudit(
+    [med('Lisinopril', 10), med('Ibuprofen', 400, [8, 20])],
+    profile({ egfr: 70, conditions: ['Hypertension'] })
+  );
+  assert.equal(
+    audit70.overallFloorVerdict,
+    'HIGH_RISK_CAUTION',
+    `Expected HIGH_RISK_CAUTION at eGFR 70, got ${audit70.overallFloorVerdict}`
+  );
+
+  const audit44 = runDeterministicSafetyAudit(
+    [med('Lisinopril', 10), med('Ibuprofen', 400, [8, 20])],
+    profile({ egfr: 44, conditions: ['Hypertension', 'Chronic Kidney Disease'] })
+  );
+  assert.equal(
+    audit44.overallFloorVerdict,
+    'CONTRAINDICATED_CRITICAL',
+    `Expected CONTRAINDICATED_CRITICAL at eGFR 44, got ${audit44.overallFloorVerdict}`
+  );
+});
+
+test('Benchmark floor invariant: 30 total cases, >=27 passed, and 0 dangerous shown as Clear', () => {
+  const benchmark = runClinicalAccuracyBenchmark();
+  assert.equal(benchmark.totalCases, 30);
+  assert.equal(benchmark.dangerousMissedAsClearCount, 0);
+  assert.ok(benchmark.passedCount >= 27, `Expected >=27/30 benchmark passed, got ${benchmark.passedCount}/30`);
+});
